@@ -1,5 +1,5 @@
 import os,time,cv2, sys, math
-import bchlib
+from bch_utils import create_bch, decode_packet
 import tensorflow as tf
 import argparse
 import numpy as np
@@ -16,8 +16,6 @@ parser.add_argument('--save_video', type=str, default=None)
 parser.add_argument('--visualize_detector', action='store_true', help='Visualize detector mask output')
 args = parser.parse_args()
 
-BCH_POLYNOMIAL = 137
-BCH_BITS = 5
 
 def get_intersect(p1, p2, p3, p4):
     s = np.vstack([p1,p2,p3,p4])
@@ -72,7 +70,7 @@ def main():
         decoder_output = decoder_graph.get_tensor_by_name(decoder_output_name)
 
     cap = cv2.VideoCapture(args.video)
-    bch = bchlib.BCH(BCH_POLYNOMIAL, BCH_BITS)
+    bch = create_bch()
 
     ret, frame = cap.read()
     f_height, f_width = frame.shape[0:2]
@@ -164,9 +162,7 @@ def main():
                 packet = bytes(int(packet_binary[i : i + 8], 2) for i in range(0, len(packet_binary), 8))
                 packet = bytearray(packet)
 
-                data, ecc = packet[:-bch.ecc_bytes], packet[-bch.ecc_bytes:]
-
-                bitflips = bch.decode_inplace(data, ecc)
+                data, bitflips = decode_packet(bch, packet)
 
                 if bitflips != -1:
                     print('Num bits corrected: ', bitflips)

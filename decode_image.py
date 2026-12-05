@@ -1,4 +1,4 @@
-import bchlib
+from bch_utils import create_bch, decode_packet
 import glob
 from PIL import Image, ImageOps
 import numpy as np
@@ -6,9 +6,6 @@ import tensorflow as tf
 import tensorflow.contrib.image
 from tensorflow.python.saved_model import tag_constants
 from tensorflow.python.saved_model import signature_constants
-
-BCH_POLYNOMIAL = 137
-BCH_BITS = 5
 
 def main():
     import argparse
@@ -37,7 +34,7 @@ def main():
     output_secret_name = model.signature_def[signature_constants.DEFAULT_SERVING_SIGNATURE_DEF_KEY].outputs['decoded'].name
     output_secret = tf.get_default_graph().get_tensor_by_name(output_secret_name)
 
-    bch = bchlib.BCH(BCH_POLYNOMIAL, BCH_BITS)
+    bch = create_bch()
 
     for filename in files_list:
         image = Image.open(filename).convert("RGB")
@@ -52,9 +49,7 @@ def main():
         packet = bytes(int(packet_binary[i : i + 8], 2) for i in range(0, len(packet_binary), 8))
         packet = bytearray(packet)
 
-        data, ecc = packet[:-bch.ecc_bytes], packet[-bch.ecc_bytes:]
-
-        bitflips = bch.decode_inplace(data, ecc)
+        data, bitflips = decode_packet(bch, packet)
 
         if bitflips != -1:
             try:

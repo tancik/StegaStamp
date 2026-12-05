@@ -1,4 +1,4 @@
-import bchlib
+from bch_utils import create_bch
 import glob
 import os
 from PIL import Image,ImageOps
@@ -7,9 +7,6 @@ import tensorflow as tf
 import tensorflow.contrib.image
 from tensorflow.python.saved_model import tag_constants
 from tensorflow.python.saved_model import signature_constants
-
-BCH_POLYNOMIAL = 137
-BCH_BITS = 5
 
 def main():
     import argparse
@@ -46,7 +43,7 @@ def main():
     width = 400
     height = 400
 
-    bch = bchlib.BCH(BCH_POLYNOMIAL, BCH_BITS)
+    bch = create_bch()
 
     if len(args.secret) > 7:
         print('Error: Can only encode 56bits (7 characters) with ECC')
